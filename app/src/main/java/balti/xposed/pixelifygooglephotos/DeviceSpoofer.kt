@@ -89,11 +89,14 @@ class DeviceSpoofer: IXposedHookLoadPackage {
             if (keys.isEmpty()) return
             val classLoader = lpparam?.classLoader ?: return
 
+            // Do NOT use XposedHelpers.setStaticObjectField here: on Android 17 that path
+            // writes through a stale field pointer and segfaults the host process. The
+            // BuildFieldSetter uses plain reflection with per-field error handling instead.
             val classBuild = XposedHelpers.findClass("android.os.Build", classLoader)
-            keys.forEach {
-                XposedHelpers.setStaticObjectField(classBuild, it, this[it])
+            val failed = BuildFieldSetter.setStaticFields(classBuild, this) {
                 if (verboseLog) log("DEVICE PROPS: $it - ${this[it]}")
             }
+            if (failed.isNotEmpty()) log("DEVICE PROPS not spoofable on this ROM: $failed")
 
         }
 
@@ -102,10 +105,10 @@ class DeviceSpoofer: IXposedHookLoadPackage {
             val classLoader = lpparam?.classLoader ?: return
             val classBuild = XposedHelpers.findClass("android.os.Build.VERSION", classLoader)
 
-            keys.forEach {
-                XposedHelpers.setStaticObjectField(classBuild, it, this[it])
+            val failed = BuildFieldSetter.setStaticFields(classBuild, this) {
                 if (verboseLog) log("VERSION SPOOF: $it - ${this[it]}")
             }
+            if (failed.isNotEmpty()) log("VERSION SPOOF not spoofable on this ROM: $failed")
         }
 
     }

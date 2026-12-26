@@ -1,9 +1,11 @@
 dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
     repositories {
         google()
         mavenCentral()
-        jcenter() // Warning: this repository is going to shut down soon
+        // Maven repository that still hosts the legacy Xposed API artifacts
+        // (previously on JCenter, which has been shut down).
+        maven { url 'https://api.xposed.info/' }
     }
 }
 rootProject.name = "Pixelify Google Photos"

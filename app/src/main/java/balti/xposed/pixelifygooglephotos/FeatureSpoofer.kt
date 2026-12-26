@@ -157,37 +157,48 @@ class FeatureSpoofer: IXposedHookLoadPackage {
 
         /**
          * Hook hasSystemFeature(String).
+         *
+         * Wrapped in try/catch: on newer Android versions the concrete class backing
+         * PackageManager may differ, and a failed hook must never abort the spoof.
          */
-        XposedHelpers.findAndHookMethod(
-            CLASS_APPLICATION_MANAGER,
-            lpparam?.classLoader,
-            METHOD_HAS_SYSTEM_FEATURE, String::class.java,
-            object: XC_MethodHook() {
+        try {
+            XposedHelpers.findAndHookMethod(
+                CLASS_APPLICATION_MANAGER,
+                lpparam?.classLoader,
+                METHOD_HAS_SYSTEM_FEATURE, String::class.java,
+                object: XC_MethodHook() {
 
-                override fun beforeHookedMethod(param: MethodHookParam?) {
-                    super.beforeHookedMethod(param)
-                    spoofFeatureEnquiryResultIfNeeded(param)
+                    override fun beforeHookedMethod(param: MethodHookParam?) {
+                        super.beforeHookedMethod(param)
+                        spoofFeatureEnquiryResultIfNeeded(param)
+                    }
+
                 }
-
-            }
-        )
+            )
+        } catch (e: Throwable) {
+            log("Could not hook $CLASS_APPLICATION_MANAGER.$METHOD_HAS_SYSTEM_FEATURE(String): ${e.message}")
+        }
 
         /**
          * Hook hasSystemFeature(String, int).
          */
-        XposedHelpers.findAndHookMethod(
-            CLASS_APPLICATION_MANAGER,
-            lpparam?.classLoader,
-            METHOD_HAS_SYSTEM_FEATURE, String::class.java, Int::class.java,
-            object: XC_MethodHook() {
+        try {
+            XposedHelpers.findAndHookMethod(
+                CLASS_APPLICATION_MANAGER,
+                lpparam?.classLoader,
+                METHOD_HAS_SYSTEM_FEATURE, String::class.java, Int::class.java,
+                object: XC_MethodHook() {
 
-                override fun beforeHookedMethod(param: MethodHookParam?) {
-                    super.beforeHookedMethod(param)
-                    spoofFeatureEnquiryResultIfNeeded(param)
+                    override fun beforeHookedMethod(param: MethodHookParam?) {
+                        super.beforeHookedMethod(param)
+                        spoofFeatureEnquiryResultIfNeeded(param)
+                    }
+
                 }
-
-            }
-        )
+            )
+        } catch (e: Throwable) {
+            log("Could not hook $CLASS_APPLICATION_MANAGER.$METHOD_HAS_SYSTEM_FEATURE(String, int): ${e.message}")
+        }
 
     }
 }

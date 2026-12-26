@@ -4,12 +4,17 @@ plugins {
 }
 
 android {
-    compileSdk 31
+    namespace 'balti.xposed.pixelifygooglephotos'
+    compileSdk 34
+
+    buildFeatures {
+        buildConfig true
+    }
 
     defaultConfig {
         applicationId "balti.xposed.pixelifygooglephotos"
         minSdk 21
-        targetSdk 31
+        targetSdk 34
         versionCode 5
         versionName "4.1"
     }
